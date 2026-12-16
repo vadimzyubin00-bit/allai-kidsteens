@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Мастерская героев · Практика 01</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242044;background:radial-gradient(ellipse at 10% 12%,#fff0cf,transparent 46%),radial-gradient(ellipse at 90% 80%,#e0dbff,transparent 55%),#faf8f3;min-height:100vh;font:17px/1.45 'Segoe UI',Arial,sans-serif}main{max-width:1060px;margin:auto;padding:28px 30px;text-align:center}header,footer,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{font-weight:800;font-size:21px;letter-spacing:-.6px}header b{background:#6543df;color:white;border-radius:14px;display:inline-grid;place-items:center;width:42px;height:42px;margin-right:8px}button,input,textarea{font:inherit;color:inherit}button{background:white;border:0;border-radius:17px;cursor:pointer;padding:13px 20px;font-weight:700;box-shadow:0 3px 0 #28204715}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #1460b5;outline-offset:3px}button:disabled{opacity:.55;cursor:default}header button{font-size:15px}nav{margin:40px auto 28px;max-width:660px;position:relative}nav:before{content:'';position:absolute;top:21px;left:8%;right:8%;height:4px;background:#dcd6ed;z-index:-1}nav button{background:none;box-shadow:none;padding:0;width:22%;font-size:15px}nav span{display:grid;place-items:center;background:#fff;border:2px solid #e3deee;border-radius:50%;width:46px;height:46px;margin:0 auto 6px;overflow:hidden}nav button:disabled{opacity:1;color:#746e89}nav [aria-current=step]{color:#6034cc}nav [aria-current=step] span{background:#6441da;color:white;border-color:#6441da;box-shadow:0 0 0 4px #dcd1ff}
+h1{font-size:clamp(29px,4vw,47px);letter-spacing:-1.6px;line-height:1.12;margin:0 0 10px;font-weight:850}p{color:#555171;margin:6px auto 22px}#cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:28px auto}#cards button{padding:7px 7px 12px;border-radius:26px;box-shadow:0 6px 0 #2c195310,0 12px 26px #3720610a;font-size:20px;position:relative;transition:transform .15s}i{display:block;aspect-ratio:1;width:100%;background:url(heroes.png);background-size:202% 202%;border-radius:20px}i.other{background-image:url(cards.png);background-size:404% 303%}#cards i{margin-bottom:10px}#cards [aria-pressed=true]{outline:4px solid #6742dd}#cards [aria-pressed=true]:after{content:'✓';position:absolute;right:13px;top:13px;border-radius:50%;background:#6135d9;color:white;width:32px;line-height:32px;border:2px solid white}
+@media(hover:hover){button:hover:enabled{transform:translateY(-3px)}}
+footer{margin:28px 0 16px}.primary{background:#623bda;color:white;box-shadow:0 4px 0 #402397;min-width:170px}.plain{background:transparent;box-shadow:none;color:#51496e}small{color:#625a79;font-size:14px}#extra,#result{max-width:760px;margin:0 auto}input,textarea{width:100%;border:2px solid #ded9ef;border-radius:17px;padding:14px;background:white}label{display:block;font-weight:700;margin-bottom:8px}textarea{resize:vertical;height:170px;line-height:1.55}.row{justify-content:center;flex-wrap:wrap;margin:15px auto}#strip i{width:19%;max-width:104px;border:4px solid white}#msg{min-height:25px;color:#47399b;font-weight:bold} [hidden]{display:none!important}
+@media(max-width:700px){main{padding:16px 14px}header{font-size:16px}header b{width:30px;height:30px;margin-right:3px;border-radius:10px}header button{font-size:13px;padding:10px}nav{margin:26px auto 22px}nav button{font-size:13px}#cards{grid-template-columns:repeat(2,1fr);gap:14px;margin:18px auto}#cards button{font-size:16px;padding:5px 5px 7px;border-radius:19px}#cards i{margin-bottom:4px;border-radius:15px}body{font-size:15px}p{margin-bottom:14px}footer{margin:20px 0 12px}footer button{padding:12px}.primary{min-width:140px}textarea{height:225px}input,textarea{font-size:16px}}
+</style>
+<main><header><div><b>✦</b> Мастерская героев</div><button id="random">⚄ Случайно</button></header>
+<nav aria-label="Шаги"></nav>
+<h1 tabindex="-1"></h1><p id="hint"></p>
+<section id="cards" aria-label="Карточки"></section>
+<section id="extra" hidden><label for="detail">Добавь свою деталь, если хочешь</label><input id="detail" maxlength="120" placeholder="Например, в небе плывёт кит"><small>Пиши только про рисунок. Личные данные оставь в секрете.</small></section>
+<footer><button id="back" class="plain">← Назад</button><button id="next" class="primary">Дальше →</button></footer>
+<section id="result" hidden><div id="strip" class="row"></div><textarea id="out" readonly aria-label="Готовый промпт"></textarea>
+<div class="row"><button id="copy" class="primary">Скопировать промпт</button><button id="reset">Начать заново</button></div><div id="msg" role="status"></div><p>Вставь текст в нейросеть вместе с преподавателем.<br>А теперь поменяй только стиль. Что изменится на рисунке?</p></section>
+<small id="tip">Промпт — это задание для нейросети. Собери его из четырёх карточек.</small></main>
+<script>
+const $=s=>document.querySelector(s), names=['Герой','Действие','Место','Стиль'],
+titles=['Кто твой герой?','Что делает герой?','Где всё происходит?','Как нарисуем?','Твой промпт готов!'],
+hints=['Выбери персонажа для своего приключения.','Выбери одну идею для сюжета.','Выбери мир, куда отправится герой.','Посмотри, как одна и та же уточка выглядит в разных стилях.','Нажми на любой шаг выше, чтобы изменить свой выбор.'],
+labels=[['Лисёнок','Дракончик','Панда','Котёнок'],['Ищет клад','Едет на скейте','Колдует','Фотографирует'],['Чудо-лес','Луна','Остров','Замок в облаках'],['3D-мультфильм','Пиксель-арт','Акварель','Пластилин']],
+words=[['рыжий лисёнок в бирюзовом платке','мятно-зелёный дракончик с золотыми рожками','пушистая чёрно-белая панда','тёмно-синий котёнок с золотистыми глазами'],['ищет сундук с сокровищами по старой карте','мчится на бирюзовом скейтборде','взмахивает волшебной палочкой и зажигает золотые звёзды','снимает пейзаж на красный фотоаппарат'],['в сказочном лесу среди светящихся грибов','на поверхности Луны под небом с разноцветными планетами','на тропическом острове среди пальм','во дворе розового замка над облаками'],['Сделай кадр из объёмного мультфильма с мягким светом.','Используй пиксельную графику с чёткими квадратными пикселями, как в ретро-игре.','Используй акварель, полупрозрачные краски и фактуру бумаги.','Пусть всё выглядит вылепленным из цветного пластилина, с отпечатками пальцев.']]
+let at=0,a=[null,null,null,null]
+function pic(i,j){return '<i aria-hidden="true" class="'+(i?'other':'')+'" style="background-position:'+ (i?j*100/3:j%2*100)+'% '+(i?(i-1)*50:Math.floor(j/2)*100)+'%"></i>'}
+function render(focus=true){
+const end=at===4
+$('nav').innerHTML=names.map((n,i)=>'<button '+(i===at?'aria-current="step" ':'')+(i>0&&a[i-1]===null?'disabled':'')+'><span>'+(a[i]===null?i+1:pic(i,a[i]))+'</span>'+n+'</button>').join('')
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{at=i;render()})
+$('h1').textContent=titles[at];$('#hint').textContent=hints[at]
+$('#cards').hidden=$('footer').hidden=$('#tip').hidden=end;$('#extra').hidden=at!==3;$('#result').hidden=!end
+$('#msg').textContent=''
+if(end){
+$('#strip').innerHTML=a.map((j,i)=>pic(i,j)).join('')
+let d=$('#detail').value.trim()
+$('#out').value='Нарисуй квадратную иллюстрацию. В центре кадра '+words[0][a[0]]+' '+words[1][a[1]]+' '+words[2][a[2]]+'. '+(d?'Добавь деталь: '+d+( /[.!?]$/.test(d)?' ':'. '):'')+words[3][a[3]]+' Покажи героя целиком. Без текста и надписей.'
+}else{
+$('#cards').innerHTML=labels[at].map((n,j)=>'<button aria-pressed="'+(a[at]===j)+'">'+pic(at,j)+n+'</button>').join('')
+const items=document.querySelectorAll('#cards button')
+items.forEach((b,j)=>b.onclick=()=>{a[at]=j;render(false);$('#cards').children[j].focus({preventScroll:true})})
+$('#next').disabled=a[at]===null;$('#next').textContent=at===3?'Сделать промпт':'Дальше →'
+$('#back').style.visibility=at?'visible':'hidden'
+}
+if(focus){$('h1').focus({preventScroll:true});window.scrollTo(0,0)}
+}
+$('#next').onclick=()=>{at++;render()};$('#back').onclick=()=>{at--;render()}
+$('#random').onclick=()=>{a=a.map(()=>Math.floor(Math.random()*4));at=3;render()}
+$('#reset').onclick=()=>{at=0;a.fill(null);$('#detail').value='';render()}
+$('#copy').onclick=async()=>{const t=$('#out');let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch{t.focus();t.select();try{ok=document.execCommand('copy')}catch{}}$('#msg').textContent=ok?'Готово! Промпт скопирован.':'Текст выделен. Выбери «Копировать» или нажми Ctrl+C.'}
+render(false)
+</script></html>
